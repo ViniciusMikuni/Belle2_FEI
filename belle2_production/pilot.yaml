@@ -1,0 +1,26 @@
+campaign: ups4s-run2ri-v1
+output: ${PSCRATCH}/belle2/ups4s-run2ri-v1
+release: release-11-00-00
+experiment: 1004
+run: 1
+samples: {charged: 100, mixed: 100}
+events_per_shard: 25
+attempts_per_event: 10
+selection: double_hadronic       # or inclusive
+save_detector_response: true    # retain Geant4 hits and digitized responses for the pilot
+simulation_globaltags: []        # prepend to pinned release defaults, highest priority first
+background:
+  mode: none                    # none, mixing (simulated hits), or overlay (digits)
+  files: []                     # paths/globs; required for mixing/overlay
+analysis:
+  object_level: particles       # particles or tracks_clusters
+  truncation: {leaves: 64, generator: 256, truth: 512, tracks: 64, clusters: 128, track_cluster: 256, detector_mc: 512, fei_candidates: 128, fei_nodes: 2048}
+  globaltag: auto               # resolve once per export via getAnalysisGlobaltag; pin for large campaigns
+  fei_prefix: FEIv1_2025_MC16ri_aldebaran_200
+slurm:
+  account: m3246
+  image: docker:belle2/belle2-base-el9:latest
+  nodes: 2
+  tasks_per_node: 2
+  cpus_per_task: 1
+  time: "02:00:00"

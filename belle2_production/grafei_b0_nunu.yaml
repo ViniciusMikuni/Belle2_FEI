@@ -1,0 +1,61 @@
+# Independent neutral-B validation sample for the ACAT 2022 Figure 7 comparison.
+campaign: ups4s-acat-b0-nunu-v1
+output: ${PSCRATCH}/belle2/ups4s-acat-b0-nunu-v1
+release: release-11-00-00
+experiment: 1004
+run: 1
+samples: {mixed: 100000}
+selection: inclusive
+events_per_shard: 250
+attempts_per_event: 1
+
+save_detector_response: true
+simulation_globaltags: []
+background: {mode: none, files: []}
+
+analysis:
+  object_level: particles
+  globaltag: analysis_tools_light-2603-ina
+  fei_prefix: FEIv1_2025_MC16ri_aldebaran_200
+  truncation:
+    leaves: 64
+    generator: 256
+    truth: 512
+    tracks: 64
+    clusters: 128
+    track_cluster: 256
+    detector_mc: 512
+    fei_candidates: 128
+    fei_nodes: 2048
+
+slurm:
+  account: m3246
+  image: docker:belle2/belle2-base-el9:latest
+  nodes: 4
+  tasks_per_node: 128
+  cpus_per_task: 2
+  time: "04:00:00"
+
+# Fixed opposite flavors at the Upsilon vertex (VSS, without B-pair mixing).
+# Only the signal alias has a custom decay. The physical anti-B0 uses the
+# generic Belle II decay table, including hadronic and semileptonic channels.
+evtgen_decay: |
+  Alias AcatInvB0 B0
+  Alias AcatInvB0Bar anti-B0
+  ChargeConj AcatInvB0 AcatInvB0Bar
+  Decay Upsilon(4S)
+    1.0 AcatInvB0 anti-B0 VSS;
+  Enddecay
+  Decay AcatInvB0
+    0.3333333334 nu_e   anti-nu_e   PHSP;
+    0.3333333333 nu_mu  anti-nu_mu  PHSP;
+    0.3333333333 nu_tau anti-nu_tau PHSP;
+  Enddecay
+  CDecay AcatInvB0Bar
+  End
+
+# The signal has zero reconstructed daughters. Omitting grafei_signal keeps
+# the public Upsilon model's raw pair predictions without a visible template.
+verify_decays:
+  300553: [[511, -511]]
+  511: [[12, -12], [14, -14], [16, -16]]

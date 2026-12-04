@@ -1,0 +1,60 @@
+# All signal events receive full simulation. Background counts are fixed EvtGen trials before sampling.
+campaign: ups4s-dlnu-sig-bkg-v1
+output: ${PSCRATCH}/belle2/ups4s-dlnu-sig-bkg-v1
+processed_output: ${PSCRATCH}/datasets/belle2_dlnu
+release: release-11-00-00
+experiment: 1004
+run: 1
+# Change total_events to scale the entire campaign. The three integer weights
+# divide this many generated trials across the sources (100k / 5M / 5M here).
+total_events: 11000000
+mixture:
+  signal: 1
+  background_mixed: 5
+  background_charged: 5
+events_per_shard: 1000
+attempts_per_event: 1
+selection: inclusive
+control_keep_probability: 0.10
+
+save_detector_response: true
+simulation_globaltags: []
+background: {mode: none, files: []}
+
+slurm:
+  account: m3246
+  image: docker:belle2/belle2-base-el9:latest
+  nodes: 4
+  tasks_per_node: 32
+  cpus_per_task: 2
+  time: "04:00:00"
+
+# Four-argument daughter form of VSS_BMIX: generic B0/anti-B0 and the two
+# aliases for the forced side. EvtGen creates two physical B mesons.
+# Model parameters and D Dalitz model from release-11-00-00 DECAY_BELLE2.DEC.
+evtgen_decay: |
+  Alias SigB0 B0
+  Alias SigB0bar anti-B0
+  ChargeConj SigB0 SigB0bar
+  Alias SigD- D-
+  Alias SigD+ D+
+  ChargeConj SigD- SigD+
+  Decay Upsilon(4S)
+    1.0 B0 anti-B0 SigB0 SigB0bar VSS_BMIX dm;
+  Enddecay
+  Decay SigB0
+    0.5 SigD- e+ nu_e BGL 0.0126 -0.094 0.34 -0.1 0.0115 -0.057 0.12 0.4;
+    0.5 SigD- mu+ nu_mu BGL 0.0126 -0.094 0.34 -0.1 0.0115 -0.057 0.12 0.4;
+  Enddecay
+  CDecay SigB0bar
+  Decay SigD-
+    1.0 K+ pi- pi- D_DALITZ;
+  Enddecay
+  CDecay SigD+
+  End
+# Neutral mixing permits equal decay flavors. The preprocessor verifies the full
+# generated chain before cuts for every signal event, including both charges.
+verify_decays:
+  300553: [[511, -511], [511, 511], [-511, -511]]
+
+

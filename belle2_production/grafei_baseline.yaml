@@ -1,0 +1,35 @@
+# Set this to the inclusive production YAML on Perlmutter. Relative paths are
+# resolved from this file. Its output root, conditions and Slurm settings apply.
+base_config: inclusive_2m.yaml
+campaign: ups4s-figure3-knunu-v1
+samples: {charged: 100000}
+selection: inclusive
+attempts_per_event: 1
+
+evtgen_decay: |
+  Decay Upsilon(4S)
+    1.0 B+ B- VSS;
+  Enddecay
+  Decay B+
+    0.3333333334 K+ nu_e   anti-nu_e   PHOTOS KNUNU;
+    0.3333333333 K+ nu_mu  anti-nu_mu  PHOTOS KNUNU;
+    0.3333333333 K+ nu_tau anti-nu_tau PHOTOS KNUNU;
+  Enddecay
+  Decay B-
+    1.0 D0 pi- PHOTOS PHSP;
+  Enddecay
+  Decay D0
+    1.0 K+ pi- PHOTOS PHSP;
+  Enddecay
+  End
+
+# One visible kaon on the signal side of the graFEI Upsilon reconstruction.
+grafei_signal: {lcas: [[0]], masses: [k]}
+
+# Optional generator-truth audit. Require one occurrence of each signed parent
+# and one listed set of immediate primary daughters, ignoring radiative photons.
+verify_decays:
+  300553: [[521, -521]]
+  521: [[321, 12, -12], [321, 14, -14], [321, 16, -16]]
+  -521: [[421, -211]]
+  421: [[321, -211]]

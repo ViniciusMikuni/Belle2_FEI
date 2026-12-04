@@ -1,0 +1,36 @@
+campaign: ups4s-inclusive-ext01
+output: ${PSCRATCH}/belle2/ups4s-inclusive-2m
+release: release-11-00-00
+experiment: 1004
+run: 1
+samples: {charged: 1500000, mixed: 1500000}
+selection: inclusive
+events_per_shard: 250
+attempts_per_event: 1
+
+save_detector_response: true
+simulation_globaltags: []
+background: {mode: none, files: []}
+
+analysis:
+  object_level: particles
+  globaltag: analysis_tools_light-2603-ina
+  fei_prefix: FEIv1_2025_MC16ri_aldebaran_200
+  truncation:
+    leaves: 64
+    generator: 256
+    truth: 512
+    tracks: 64
+    clusters: 128
+    track_cluster: 256
+    detector_mc: 512
+    fei_candidates: 128
+    fei_nodes: 2048
+
+slurm:
+  account: m3246
+  image: docker:belle2/belle2-base-el9:latest
+  nodes: 4
+  tasks_per_node: 128
+  cpus_per_task: 2
+  time: "04:00:00"
